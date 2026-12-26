@@ -1,0 +1,91 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Sem cadastro na primeira versão: o id é o identificador temporário de sessão.
+model Player {
+  id        String       @id
+  nickname  String
+  avatar    String
+  createdAt DateTime     @default(now())
+  games     GamePlayer[]
+  wins      GameResult[]
+}
+
+model GameRoom {
+  id        String        @id @default(cuid())
+  code      String
+  name      String
+  hostId    String
+  status    String
+  gameMode  String
+  settings  Json
+  createdAt DateTime      @default(now())
+  sessions  GameSession[]
+
+  @@index([code])
+}
+
+model GameSession {
+  id          String       @id @default(cuid())
+  roomId      String
+  room        GameRoom     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  status      String
+  currentTurn String?
+  round       Int          @default(1)
+  startedAt   DateTime     @default(now())
+  finishedAt  DateTime?
+  players     GamePlayer[]
+  events      GameEvent[]
+  result      GameResult?
+
+  @@index([roomId])
+}
+
+model GamePlayer {
+  id           String      @id @default(cuid())
+  sessionId    String
+  session      GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  playerId     String
+  player       Player      @relation(fields: [playerId], references: [id])
+  coins        Int
+  alive        Boolean
+  seatPosition Int
+  connected    Boolean
+  place        Int?
+  /// Gravado só no fim da partida.
+  stats        Json?
+
+  @@unique([sessionId, playerId])
+  @@index([playerId])
+}
+
+/// Só eventos públicos. Resultados de investigação nunca são gravados.
+model GameEvent {
+  id            String      @id @default(cuid())
+  sessionId     String
+  session       GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sequence      Int
+  playerId      String?
+  eventType     String
+  publicPayload Json
+  createdAt     DateTime    @default(now())
+
+  @@unique([sessionId, sequence])
+}
+
+model GameResult {
+  id        String      @id @default(cuid())
+  sessionId String      @unique
+  session   GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  winnerId  String
+  winner    Player      @relation(fields: [winnerId], references: [id])
+  duration  Int
+  createdAt DateTime    @default(now())
+}

@@ -1,0 +1,28 @@
+# Publicação com HTTPS: docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+services:
+  web:
+    environment:
+      DOMAIN: ${DOMAIN:?Defina DOMAIN no arquivo .env}
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/https.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - certificados:/etc/letsencrypt:ro
+      - desafio:/var/www/certbot:ro
+    # Recarrega duas vezes por dia para usar o certificado renovado.
+    command: ["/bin/sh", "-c", "(while sleep 43200; do nginx -s reload; done) & exec nginx -g 'daemon off;'"]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 443"]
+
+  certbot:
+    image: certbot/certbot
+    restart: unless-stopped
+    volumes:
+      - certificados:/etc/letsencrypt
+      - desafio:/var/www/certbot
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 43200 & wait $$!; done"]
+
+volumes:
+  certificados:
+  desafio:

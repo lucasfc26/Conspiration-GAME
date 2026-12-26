@@ -1,0 +1,46 @@
+{
+  "name": "conspiracao",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "node tools/setup.ts",
+    "docker": "node tools/docker.ts",
+    "build:packages": "tsc -b packages/shared packages/game-engine",
+    "build": "npm run build:packages && npm run build -w @conspiracao/server && npm run build -w @conspiracao/web",
+    "dev": "npm run build:packages && concurrently -k -n server,web -c yellow,magenta \"npm run dev -w @conspiracao/server\" \"npm run dev -w @conspiracao/web\"",
+    "typecheck": "npm run build:packages && concurrently -g \"tsc -p tsconfig.tools.json\" \"npm run typecheck -w @conspiracao/server\" \"npm run typecheck -w @conspiracao/web\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "assets:art": "node tools/art/build.ts",
+    "assets:audio": "node tools/audio/build.ts",
+    "db:generate": "prisma generate --schema prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema prisma/schema.prisma",
+    "dev:guests": "node tools/dev/guests.ts",
+    "balance": "node tools/dev/balance.ts"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "pngjs": "^7.0.0",
+    "prisma": "^6.19.3",
+    "socket.io-client": "^4.8.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wasm-media-encoders": "^0.7.0"
+  }
+}

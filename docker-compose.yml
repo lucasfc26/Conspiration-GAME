@@ -1,0 +1,55 @@
+# Nome fixo: a pasta tem acentos, e o Compose não os aceita no nome do projeto.
+name: conspiracao
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: conspiracao
+      POSTGRES_DB: conspiracao
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Rode "npm run setup" para criar o arquivo .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conspiracao"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: conspiracao-migrate
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_URL: postgresql://conspiracao:${POSTGRES_PASSWORD}@db:5432/conspiracao
+    depends_on:
+      db: { condition: service_healthy }
+
+  server:
+    image: conspiracao-server
+    build: { context: ., target: server }
+    restart: unless-stopped
+    init: true
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Rode "npm run setup" para criar o arquivo .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgresql://conspiracao:${POSTGRES_PASSWORD}@db:5432/conspiracao
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    image: conspiracao-web
+    build: { context: ., target: web }
+    restart: unless-stopped
+    ports:
+      # Só neste computador, por padrão. No Windows, publicar em todas as interfaces faz "localhost" passar
+      # pelo wslrelay, que pode travar com muitas conexões. Para a rede local, use WEB_HOST=0.0.0.0 no .env.
+      - "${WEB_HOST:-127.0.0.1}:${WEB_PORT:-8080}:80"
+    depends_on:
+      server: { condition: service_healthy }
+
+volumes:
+  dados:
