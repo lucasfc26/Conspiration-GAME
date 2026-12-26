@@ -58,7 +58,7 @@ class AudioDirector {
     const cached = this.buffers.get(name);
     if (cached) return cached;
     const { ctx } = this;
-    const job = !ctx ? Promise.resolve(null) : fetch(`/assets/audio/${name}.mp3`)
+    const job = !ctx ? Promise.resolve(null) : fetch(`${import.meta.env.BASE_URL}assets/audio/${name}.mp3`)
       .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); })
       .then((data) => ctx.decodeAudioData(data))
       .catch((error: unknown) => { console.warn(`Áudio indisponível: ${name}`, error); this.buffers.delete(name); return null; });

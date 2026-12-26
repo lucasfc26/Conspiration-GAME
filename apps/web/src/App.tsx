@@ -57,6 +57,7 @@ export const App = () => {
         {toasts.map((t) => <p key={t.id} className={`surgir border-2 bg-[#0e0c15f5] px-4 py-2 text-lg ${t.tone === 'erro' ? 'border-[#b23a44]' : 'border-ouro'}`}>{t.text}</p>)}
       </div>
       {connection === 'caiu' && !tutorial && <p className="fixed inset-x-0 top-0 z-[70] bg-vinho py-1 text-center text-lg" role="alert">{S.connection.lost}</p>}
+      {connection === 'negada' && <p className="fixed inset-x-0 top-0 z-[70] bg-vinho py-1 text-center text-lg" role="alert">Entre pela MaselCorp Games para jogar.</p>}
       {connection === 'substituida' && (
         <div className="fixed inset-0 z-[80] grid place-items-center bg-[#05040af0]" data-alvo><div className="text-center text-2xl"><p className="mb-4">{S.connection.replaced}</p><Button tone="ouro" onClick={reconnectHere}>{S.connection.here}</Button></div></div>
       )}

@@ -1,4 +1,5 @@
 import { CHARACTERS, type GameView } from '@conspiracao/shared';
+import { asset } from '../asset';
 import { S } from '../i18n';
 import { ACHIEVEMENTS, useProgress } from '../stores/progress';
 import { nameIn } from '../stores/game';
@@ -14,7 +15,7 @@ export const Results = ({ view, onBack }: { view: GameView; onBack: () => void }
     <div className="vinheta absolute inset-0 z-40 grid place-items-center p-3" data-alvo>
       <div className="painel surgir flex max-h-[94vh] w-full max-w-[50rem] flex-col overflow-y-auto">
         <div className="flex flex-col items-center gap-1 text-center">
-          <img src={`/assets/characters/${winner?.avatar ?? 'regente'}-portrait.png`} width={192} height={192} alt="" />
+          <img src={asset(`assets/characters/${winner?.avatar ?? 'regente'}-portrait.png`)} width={192} height={192} alt="" />
           <h2 className="font-titulo text-6xl text-ouro">{summary.winnerId === view.meId ? S.results.youWin : S.results.wins(name(summary.winnerId))}</h2>
         </div>
         <table className="mt-3 w-full text-left">

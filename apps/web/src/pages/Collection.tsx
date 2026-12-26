@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CHARACTERS, CHARACTER_IDS, type CharacterId } from '@conspiracao/shared';
+import { asset } from '../asset';
 import art from '../game/art-manifest.json';
 import { Card } from '../components/Card';
 import { Button, Icon } from '../components/ui';
@@ -16,7 +17,7 @@ const Gesture = ({ id }: { id: CharacterId }) => {
   useEffect(() => { const t = setInterval(() => setI((v) => v + 1), 170); return () => clearInterval(t); }, []);
   const f = frames[i % frames.length] as number;
   const k = 3;
-  return <div aria-hidden style={{ width: sprite.w * k, height: sprite.h * k, imageRendering: 'pixelated', background: `url(/assets/characters/${id}-sprite.png) -${(f % 8) * sprite.w * k}px -${Math.floor(f / 8) * sprite.h * k}px / ${sprite.w * 8 * k}px auto` }} />;
+  return <div aria-hidden style={{ width: sprite.w * k, height: sprite.h * k, imageRendering: 'pixelated', background: `url(${asset(`assets/characters/${id}-sprite.png`)}) -${(f % 8) * sprite.w * k}px -${Math.floor(f / 8) * sprite.h * k}px / ${sprite.w * 8 * k}px auto` }} />;
 };
 
 export const Collection = () => {

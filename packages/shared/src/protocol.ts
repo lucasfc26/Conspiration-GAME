@@ -137,6 +137,7 @@ export interface ClientToServer {
 export interface ServerToClient {
   'session:ready': (p: { playerId: PlayerId; token: string }) => void;
   'session:replaced': () => void;
+  'session:denied': () => void;
   'room:state': (room: RoomView | null) => void;
   'room:kicked': () => void;
   'game:update': (update: GameUpdate) => void;

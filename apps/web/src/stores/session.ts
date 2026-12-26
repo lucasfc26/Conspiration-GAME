@@ -5,7 +5,7 @@ export type Screen = 'menu' | 'colecao' | 'sala' | 'partida';
 export interface Toast { id: number; text: string; tone: 'erro' | 'aviso' }
 
 interface SessionStore {
-  connection: 'conectando' | 'conectado' | 'caiu' | 'substituida';
+  connection: 'conectando' | 'conectado' | 'caiu' | 'substituida' | 'negada';
   playerId: string | null;
   room: RoomView | null;
   chat: ChatMessage[];

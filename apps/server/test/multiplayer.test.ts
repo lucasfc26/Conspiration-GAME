@@ -9,7 +9,7 @@ let app: INestApplication;
 let url: string;
 
 beforeAll(async () => {
-  app = await createApp({ port: 0, production: false, sessionSecret: 'segredo-de-teste-123', corsOrigin: null, databaseUrl: null, maxRooms: 50 }, 'error');
+  app = await createApp({ port: 0, production: false, sessionSecret: 'segredo-de-teste-123', corsOrigin: null, databaseUrl: null, maxRooms: 50, maselApiUrl: null, maselClientId: null, maselClientSecret: null, maselRequired: false }, 'error');
   await app.listen(0, '127.0.0.1');
   url = (await app.getUrl()).replace('[::1]', '127.0.0.1');
 });

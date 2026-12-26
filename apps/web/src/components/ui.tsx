@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { asset } from '../asset';
 import { S } from '../i18n';
 import { audio } from '../services/audio';
 import { useGame } from '../stores/game';
@@ -14,11 +15,11 @@ export const Button = ({ tone = 'pedra', className = '', onClick, ...rest }: But
 );
 
 export const Icon = ({ name, size = 32, className = '', alt = '' }: { name: string; size?: number; className?: string; alt?: string }) => (
-  <img src={`/assets/icons/${name}.png`} width={size} height={size} alt={alt} className={`shrink-0 ${className}`} />
+  <img src={asset(`assets/icons/${name}.png`)} width={size} height={size} alt={alt} className={`shrink-0 ${className}`} />
 );
 
 export const Coin = ({ size = 18 }: { size?: number }) => (
-  <span aria-hidden className="inline-block shrink-0" style={{ width: size, height: size, background: 'url(/assets/effects/moeda.png) 0 0 / 600% 100%', imageRendering: 'pixelated' }} />
+  <span aria-hidden className="inline-block shrink-0" style={{ width: size, height: size, background: `url(${asset('assets/effects/moeda.png')}) 0 0 / 600% 100%`, imageRendering: 'pixelated' }} />
 );
 
 export const Modal = ({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) => {

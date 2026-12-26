@@ -41,7 +41,7 @@ export class ChamberScene extends Phaser.Scene implements StageDirector {
   constructor() { super('camara'); }
 
   preload() {
-    this.load.setPath('/assets');
+    this.load.setPath(`${import.meta.env.BASE_URL}assets`);
     this.load.image('camara', 'environments/camara.png');
     this.load.image('mesa', 'environments/mesa.png');
     this.load.image('cadeira', 'environments/cadeira.png');

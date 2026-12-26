@@ -13,6 +13,8 @@ COPY prisma prisma
 RUN npm run db:generate
 COPY packages packages
 COPY apps apps
+ARG VITE_BASE=/
+ENV VITE_BASE=$VITE_BASE
 RUN npm run build
 
 FROM build AS migrate

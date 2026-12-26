@@ -12,6 +12,7 @@ import {
 } from '@conspiracao/shared';
 import { RateLimiter } from '../common/rate-limit.js';
 import { UserError } from '../common/user-error.js';
+import { CONFIG, type AppConfig } from '../common/config.js';
 import { SessionService } from '../modules/auth/session.service.js';
 import type { Outbox } from '../modules/rooms/outbox.js';
 import { RoomsService } from '../modules/rooms/rooms.service.js';
@@ -32,6 +33,7 @@ export class GameGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
   constructor(
     @Inject(SessionService) private readonly sessions: SessionService,
     @Inject(RoomsService) private readonly rooms: RoomsService,
+    @Inject(CONFIG) private readonly config: AppConfig,
   ) {}
 
   afterInit() { this.rooms.attach(this); }
@@ -42,7 +44,13 @@ export class GameGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
   }
 
   handleConnection(socket: GameSocket) {
-    const session = this.sessions.verify((socket.handshake.auth as { token?: unknown }).token) ?? this.sessions.create();
+    const known = this.sessions.verify((socket.handshake.auth as { token?: unknown }).token);
+    if (!known && this.config.maselRequired) {
+      socket.emit('session:denied');
+      socket.disconnect(true);
+      return;
+    }
+    const session = known ?? this.sessions.create();
     const { playerId } = session;
     socket.data = { playerId, limiter: new RateLimiter(25, 10), chatLimiter: new RateLimiter(5, 1) };
     const previous = this.sockets.get(playerId);

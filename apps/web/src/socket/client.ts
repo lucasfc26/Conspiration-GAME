@@ -8,8 +8,12 @@ import { useSession } from '../stores/session';
 /** `?perfil=2` separa a sessão por aba, útil para testar várias pessoas no mesmo navegador. */
 const profile = new URLSearchParams(location.search).get('perfil') ?? '';
 const TOKEN_KEY = `conspiracao:sessao${profile ? `:${profile}` : ''}`;
+const socketPath = `${import.meta.env.BASE_URL}socket.io`;
+
+export const rememberSession = (token: string) => localStorage.setItem(TOKEN_KEY, token);
 
 const socket: Socket<ServerToClient, ClientToServer> = io({
+  path: socketPath,
   auth: (send) => send({ token: localStorage.getItem(TOKEN_KEY) }),
   autoConnect: false,
   // WebSocket direto: conecta mais rápido. O polling fica para redes que o bloqueiam.
@@ -52,11 +56,15 @@ export const connect = () => {
   socket.on('connect', () => session.setState({ connection: 'conectado' }));
   socket.on('disconnect', () => session.setState((s) => (s.connection === 'substituida' ? s : { connection: 'caiu' })));
   socket.on('session:ready', ({ playerId, token }) => {
-    localStorage.setItem(TOKEN_KEY, token);
+    rememberSession(token);
     session.setState({ playerId });
   });
   socket.on('session:replaced', () => {
     session.setState({ connection: 'substituida' });
+    socket.disconnect();
+  });
+  socket.on('session:denied', () => {
+    session.setState({ connection: 'negada' });
     socket.disconnect();
   });
   socket.on('room:state', (room) => {

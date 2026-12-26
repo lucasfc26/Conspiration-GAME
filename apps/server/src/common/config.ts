@@ -8,6 +8,11 @@ export interface AppConfig {
   corsOrigin: string | null;
   databaseUrl: string | null;
   maxRooms: number;
+  maselApiUrl: string | null;
+  maselClientId: string | null;
+  maselClientSecret: string | null;
+  /** Em produção o jogo só aceita quem entrou pela plataforma. */
+  maselRequired: boolean;
 }
 
 export const CONFIG = Symbol('CONFIG');
@@ -27,5 +32,9 @@ export const loadConfig = (env: NodeJS.ProcessEnv = process.env): AppConfig => {
     corsOrigin: env['CORS_ORIGIN'] || null,
     databaseUrl: env['DATABASE_URL'] || null,
     maxRooms: Number(env['MAX_ROOMS'] ?? 500),
+    maselApiUrl: env['MASEL_API_URL'] || null,
+    maselClientId: env['MASEL_CLIENT_ID'] || null,
+    maselClientSecret: env['MASEL_CLIENT_SECRET'] || null,
+    maselRequired: env['MASEL_REQUIRED'] === '1' || env['MASEL_REQUIRED'] === 'true',
   };
 };

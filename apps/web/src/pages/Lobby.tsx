@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CHARACTERS, CHARACTER_IDS, GAME_MODES, MODE_INFO, RULES, type GameSettings, type RoomView } from '@conspiracao/shared';
+import { asset } from '../asset';
 import { SettingsModal } from '../components/modals';
 import { EmoteBubble, useAnchors } from '../components/SeatPlates';
 import { ChatBox } from '../components/Sidebar';
@@ -93,7 +94,7 @@ export const Lobby = ({ room }: { room: RoomView }) => {
             return (
               <button key={c} type="button" disabled={taken} title={taken ? `${CHARACTERS[c].name} (com ${owner.name})` : CHARACTERS[c].name} aria-pressed={me?.avatar === c} onClick={() => void act('room:avatar', { avatar: c })}
                 className={`cursor-pointer overflow-hidden border-2 bg-[#1c1926] disabled:cursor-not-allowed disabled:opacity-35 ${me?.avatar === c ? 'border-ouro' : 'border-[#4b3b2a] hover:border-marfim'}`}>
-                <img src={`/assets/characters/${c}-portrait.png`} width={64} height={64} alt={CHARACTERS[c].name} className="mx-auto max-w-full" />
+                <img src={asset(`assets/characters/${c}-portrait.png`)} width={64} height={64} alt={CHARACTERS[c].name} className="mx-auto max-w-full" />
               </button>
             );
           })}

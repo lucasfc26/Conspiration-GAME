@@ -24,6 +24,12 @@ export class SessionService {
     return { playerId, token: `${playerId}.${this.sign(playerId)}` };
   }
 
+  /** Mesma pessoa da plataforma, mesmo assento ao voltar. */
+  forPlayer(userId: string): Session {
+    const playerId = `m${userId.replace(/[^a-zA-Z0-9]/g, '')}`;
+    return { playerId, token: `${playerId}.${this.sign(playerId)}` };
+  }
+
   verify(token: unknown): Session | null {
     if (typeof token !== 'string' || token.length > 200) return null;
     const dot = token.indexOf('.');

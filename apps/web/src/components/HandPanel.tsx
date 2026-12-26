@@ -3,6 +3,7 @@ import {
   ACTIONS, CHARACTERS, CHARACTER_IDS, CONSPIRACY_CARDS, REPUTATION_NAMES, RULES,
   type ActionOption, type ActionType, type CharacterId, type ConspiracyId, type GameCommand, type GameView, type PlayerId,
 } from '@conspiracao/shared';
+import { asset } from '../asset';
 import { useCardScale, useCompact } from '../hooks/useViewport';
 import { S } from '../i18n';
 import { play } from '../services/play';
@@ -23,7 +24,7 @@ const TargetList = ({ view, ids, costs, onPick }: { view: GameView; ids: PlayerI
   <div className="flex flex-wrap gap-2">
     {view.players.filter((p) => ids.includes(p.id)).map((p) => (
       <Button key={p.id} className="flex items-center gap-2 text-left" onClick={() => onPick(p.id)}>
-        <img src={`/assets/characters/${p.avatar}-portrait.png`} width={64} height={64} alt="" className="-my-1" />
+        <img src={asset(`assets/characters/${p.avatar}-portrait.png`)} width={64} height={64} alt="" className="-my-1" />
         <span className="text-lg">{p.name}
           <small className="flex items-center gap-1 text-pedra"><Coin size={14} />{p.coins ?? '?'} · {p.cards.filter((c) => !c.lost).length} infl.{costs && <> · custa {costs[p.id]}</>}</small>
         </span>

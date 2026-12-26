@@ -4,6 +4,7 @@ import { RulesModal, SettingsModal } from '../components/modals';
 import { Button, Modal } from '../components/ui';
 import { S } from '../i18n';
 import { startTutorial } from '../services/tutorial';
+import { asset } from '../asset';
 import { act } from '../socket/client';
 import { usePreferences } from '../stores/preferences';
 import { useSession } from '../stores/session';
@@ -63,7 +64,7 @@ export const Menu = () => {
   return (
     <main className="absolute inset-0 flex flex-col items-center justify-between overflow-y-auto bg-[radial-gradient(ellipse_at_center,#05040a99,#05040a55_45%,#05040ae0)] p-4">
       <div className="surgir mt-[3vh] flex flex-col items-center text-center">
-        <img src="/assets/icons/logo.png" width={224} height={160} alt="" />
+        <img src={asset('assets/icons/logo.png')} width={224} height={160} alt="" />
         <h1 className="-mt-3 font-titulo text-[clamp(3.4rem,9vw,7.5rem)] leading-none text-ouro sombra-texto">Conspiração</h1>
         <p className="mt-2 text-xl sombra-texto">{S.tagline}</p>
       </div>
